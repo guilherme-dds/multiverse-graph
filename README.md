@@ -40,7 +40,7 @@ Quantas vezes o Homem de Ferro dividiu a tela com a Pepper? Quem é o personagem
 
 Os dados vêm dos **créditos de elenco do [TMDB](https://www.themoviedb.org)**. Um pipeline em TypeScript coleta os filmes e transforma o texto livre do campo de personagem (`"Tony Stark / Iron Man (voice)"`) em identidades estáveis, monta o grafo com pesos e pré-calcula o layout. O site só carrega o resultado.
 
-> 🚧 Em desenvolvimento. Este README acompanha cada etapa.
+> 🚧 Fases 1 e 2 concluídas: pipeline de dados e grafo clicável. Este README acompanha cada etapa; veja o [roteiro](#roteiro).
 
 ## Funcionalidades
 
@@ -202,7 +202,7 @@ O [`data/graph.json`](data/graph.json) é versionado: é o que o site carrega, e
 
 **Cliente do TMDB enxuto, sem SDK.** O [`tmdb.ts`](pipeline/lib/tmdb.ts) usa o `fetch` nativo e faz três coisas: guarda cada resposta em `data/cache/` com validade por rota, limita a 8 requisições simultâneas e repete em `429` e `5xx`, respeitando o `Retry-After`. Rodar o pipeline de novo custa zero chamadas de rede.
 
-**TypeScript sem etapa de build.** O Node 24 executa `.ts` direto (_type stripping_), então os scripts rodam com `node arquivo.ts`. O `tsc` serve só para checar os tipos.
+**Pipeline sem etapa de build.** O Node 24 executa `.ts` direto (_type stripping_), então os scripts do pipeline rodam com `node arquivo.ts`. Um `tsconfig.json` só, com resolução `bundler`, serve ao pipeline e ao Next.js, e o `tsc` checa os dois.
 
 **Um arquivo de dados só.** O site não tem cópia do `graph.json` em `public/`: a rota [`app/graph.json/route.ts`](app/graph.json/route.ts) lê o `data/graph.json` no build e vira um arquivo estático. O pipeline e o site nunca ficam dessincronizados.
 
@@ -219,8 +219,8 @@ O [`data/graph.json`](data/graph.json) é versionado: é o que o site carrega, e
 | Fase | Entrega | Status |
 | :-: | --- | :-: |
 | 1 | **Pipeline de dados**: coleta no TMDB, normalização dos personagens, grafo e layout | ✅ |
-| 2 | **Grafo clicável**: canvas WebGL, painel de coadjuvantes, busca e filtro de peso | em andamento |
-| 3 | **Páginas e URLs**: uma página por personagem e por filme, estado na URL | — |
+| 2 | **Grafo clicável**: canvas WebGL, painel de coadjuvantes, busca e filtro de peso | ✅ |
+| 3 | **Páginas e URLs**: uma página por personagem e por filme, estado na URL | próxima |
 | 4 | **Multiverso**: séries do Disney+, filmes da Sony e da Fox, variantes e graus de separação | — |
 
 ## Estrutura do repositório
