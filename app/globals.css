@@ -69,3 +69,15 @@ body {
     animation: none !important;
   }
 }
+
+/* entrada do cartão de hover */
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+  }
+}
+
+.animate-card {
+  animation: card-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}

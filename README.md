@@ -31,7 +31,7 @@
 ---
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="Tema escuro. O Homem de Ferro selecionado: no grafo, ele e suas ligações em vermelho; no painel, Pepper Potts em primeiro, com os 7 filmes juntos abertos" width="100%" />
+  <img src="docs/screenshot.jpg" alt="Vista radial do Homem de Ferro: ele no centro e os parceiros de cena em anéis com as fotos dos atores, Pepper Potts e Máquina de Combate no anel mais próximo" width="100%" />
 </p>
 
 ## Sobre
@@ -47,8 +47,10 @@ Os dados vêm dos **créditos de elenco do [TMDB](https://www.themoviedb.org)**.
 | | |
 | --- | --- |
 | **Grafo em WebGL** | Os 303 personagens e 6 mil ligações desenhados com Sigma.js, com zoom, arrasto e botões de aproximar, afastar e ver tudo. |
-| **Foco num personagem** | Ao clicar, o personagem e suas ligações acendem em vermelho, quem contracenou com ele ganha nome e o resto se apaga no fundo; a câmera centraliza nele. |
-| **Prévia no hover** | Passar o mouse destaca a vizinhança antes de clicar. |
+| **Avatares** | Personagens de 3 filmes ou mais aparecem com a foto do ator, desenhada direto no WebGL. |
+| **Vista radial** | Ao clicar, os parceiros de cena deixam o layout e se reorganizam em anéis ao redor do personagem, numa animação: quanto mais filmes juntos, mais perto do centro. A ligação fica mais grossa e mais vermelha conforme o número de filmes. Clicar de novo, ou `Esc`, devolve todos às posições originais. |
+| **Cartão no hover** | Passar o mouse mostra foto, ator e número de filmes; com um personagem em foco, mostra também os filmes que os dois dividem. |
+| **Entrada animada** | Ao abrir, o grafo se expande do centro até o layout. Tudo respeita o `prefers-reduced-motion`. |
 | **Painel do personagem** | Foto, intérpretes, número de filmes e de parceiros de cena, e a lista de **com quem mais contracenou**, com barra proporcional. Cada linha abre os filmes da parceria, e clicar no nome navega até o parceiro. |
 | **Variantes do multiverso** | O Homem-Aranha de Tom Holland leva às versões de Tobey Maguire e Andrew Garfield, e vice-versa. |
 | **Busca** | Por nome em português ou pelo nome dos créditos: "Tony", "Bruce Banner" e "Iron Man" levam ao personagem certo. Ignora acentos e funciona só com o teclado (setas, Enter e Esc). |
@@ -213,6 +215,8 @@ O [`data/graph.json`](data/graph.json) é versionado: é o que o site carrega, e
 
 **Interface escura e minimalista.** O grafo ocupa a tela inteira e os controles flutuam por cima, como no _graph view_ do [Obsidian](https://obsidian.md/help/plugins/graph). A paleta segue o [Linear](https://linear.app/now/how-we-redesigned-the-linear-ui) e o [Geist](https://vercel.com/geist), da Vercel: fundo quase preto (`#08090a`), três tons de texto (`#ededed`, `#a0a0a0` e um mais apagado), bordas finas e a fonte Geist. Há uma cor de destaque só, o vermelho, reservada para o personagem em foco e suas ligações. As arestas são de um cinza escuro opaco: com transparência, as 6 mil linhas se somavam até virar uma mancha branca.
 
+**Vista radial em vez de destaque.** Destacar a vizinhança no layout original deixava o personagem no meio de um leque de linhas cruzando a tela. A vista radial segue o desenho clássico de redes egocêntricas, com a força da ligação virando distância do centro. O [`radialLayout`](components/graph/GraphCanvas.tsx) distribui os vizinhos em anéis pelo arco que cada um ocupa na tela (diâmetro em pixels mais folga, e espaço extra para quem tem nome), então avatares grandes não se sobrepõem. Os rótulos apontam para fora do centro. As posições são animadas com o `animateNodes` do Sigma, e a câmera fica presa à caixa do layout original (`setCustomBBox`), para não pular durante a transição.
+
 **Configuração em YAML.** Produtoras, filtros e parâmetros do grafo ficam em [`config.yml`](pipeline/config.yml), fora do código.
 
 **A busca do TMDB precisa de curadoria.** Filtrar pela produtora Marvel Studios (id `420`) traz também os _One-Shots_, curtas do Groot, animações de 2007 e filmes da Fox e da Sony. O pipeline descarta tudo abaixo de 60 minutos, e o que sobra fora do MCU fica numa lista de `exclude` comentada no `config.yml`. O resultado são os 39 filmes do MCU, de _Homem de Ferro_ (2008) a _Vingadores: Doutor Destino_ (2026).
@@ -236,7 +240,8 @@ multiverse-graph/
 │   ├── Explorer.tsx          # carrega o grafo e guarda a seleção
 │   ├── SearchBox.tsx         # busca acessível (combobox)
 │   ├── WeightFilter.tsx      # mínimo de filmes em comum
-│   ├── graph/GraphCanvas.tsx # Sigma.js: desenho, foco, hover e zoom
+│   ├── graph/GraphCanvas.tsx # Sigma.js: avatares, vista radial, animações e zoom
+│   ├── graph/HoverCard.tsx   # cartão do nó sob o mouse
 │   └── panel/CharacterPanel.tsx  # parceiros de cena, filmes e variantes
 ├── public/logo.svg
 ├── pipeline/                 # ETL: TMDB → data/graph.json
