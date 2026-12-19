@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/logo.svg" alt="Grafo do Multiverso" width="84" />
+<img src="public/logo.svg" alt="Grafo do Multiverso" width="84" />
 
 # Grafo do Multiverso
 
@@ -8,6 +8,9 @@
 
 [![Node.js 24](https://img.shields.io/badge/Node.js-24-e3262f?logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-e3262f?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Next.js 16](https://img.shields.io/badge/Next.js-16-e3262f?logo=nextdotjs&logoColor=white)](https://nextjs.org)
+[![React 19](https://img.shields.io/badge/React-19-e3262f?logo=react&logoColor=white)](https://react.dev)
+[![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-e3262f?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![TMDB API](https://img.shields.io/badge/TMDB-API_v3-e3262f?logo=themoviedatabase&logoColor=white)](https://developer.themoviedb.org)
 [![Graphology](https://img.shields.io/badge/Graphology-ForceAtlas2-e3262f)](https://graphology.github.io)
 [![Vitest](https://img.shields.io/badge/Vitest-47_testes-e3262f?logo=vitest&logoColor=white)](tests/pipeline.test.ts)
@@ -41,7 +44,7 @@ O site nunca chama o TMDB em tempo real. O pipeline roda fora do navegador, uma 
 flowchart LR
     tmdb{{TMDB API}} -->|cliente com cache| pipe[pipeline<br/>Node + TypeScript]
     pipe --> json[(data/graph.json)]
-    json --> site[site<br/>grafo no navegador]
+    json -->|rota estática /graph.json| site[site<br/>Next.js no navegador]
 ```
 
 | Etapa | Script | O que faz | Saída |
@@ -54,16 +57,22 @@ flowchart LR
 
 ## Começando
 
-**Pré-requisitos:** [Node.js](https://nodejs.org) 24 ou mais recente e um token de leitura da API do TMDB, gratuito em [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api).
+**Pré-requisitos:** [Node.js](https://nodejs.org) 24 ou mais recente. Para rodar o pipeline, também um token de leitura da API do TMDB, gratuito em [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api).
 
 ```bash
 git clone https://github.com/guilherme-dds/multiverse-graph.git
 cd multiverse-graph
 npm install
-cp .env.example .env    # preencha TMDB_READ_TOKEN; o .env não vai para o repositório
 ```
 
 ```bash
+npm run dev             # http://localhost:3000
+```
+
+O `data/graph.json` já vem no repositório, então o site roda sem token. Para gerar os dados de novo a partir do TMDB, preencha o `TMDB_READ_TOKEN` (o `.env` não vai para o repositório):
+
+```bash
+cp .env.example .env
 npm run pipeline
 ```
 
@@ -71,7 +80,9 @@ A primeira execução faz cerca de 70 chamadas ao TMDB e leva uns 5 segundos; as
 
 | Comando | O que faz |
 | --- | --- |
-| `npm run pipeline` | Roda as cinco etapas em sequência |
+| `npm run dev` | Site em modo de desenvolvimento |
+| `npm run build` | Build de produção, com as páginas e o `/graph.json` estáticos |
+| `npm run pipeline` | Roda as cinco etapas do pipeline em sequência |
 | `npm run pipeline:<etapa>` | Roda uma etapa só: `discover`, `credits`, `normalize`, `build` ou `layout` |
 | `npm test` | Testes com Vitest |
 | `npm run typecheck` | Checagem de tipos com `tsc` |
@@ -170,6 +181,8 @@ O [`data/graph.json`](data/graph.json) é versionado: é o que o site carrega, e
 
 **TypeScript sem etapa de build.** O Node 24 executa `.ts` direto (_type stripping_), então os scripts rodam com `node arquivo.ts`. O `tsc` serve só para checar os tipos.
 
+**Um arquivo de dados só.** O site não tem cópia do `graph.json` em `public/`: a rota [`app/graph.json/route.ts`](app/graph.json/route.ts) lê o `data/graph.json` no build e vira um arquivo estático. O pipeline e o site nunca ficam dessincronizados.
+
 **Configuração em YAML.** Produtoras, filtros e parâmetros do grafo ficam em [`config.yml`](pipeline/config.yml), fora do código.
 
 **A busca do TMDB precisa de curadoria.** Filtrar pela produtora Marvel Studios (id `420`) traz também os _One-Shots_, curtas do Groot, animações de 2007 e filmes da Fox e da Sony. O pipeline descarta tudo abaixo de 60 minutos, e o que sobra fora do MCU fica numa lista de `exclude` comentada no `config.yml`. O resultado são os 39 filmes do MCU, de _Homem de Ferro_ (2008) a _Vingadores: Doutor Destino_ (2026).
@@ -179,7 +192,7 @@ O [`data/graph.json`](data/graph.json) é versionado: é o que o site carrega, e
 | Fase | Entrega | Status |
 | :-: | --- | :-: |
 | 1 | **Pipeline de dados**: coleta no TMDB, normalização dos personagens, grafo e layout | ✅ |
-| 2 | **Grafo clicável**: canvas WebGL, painel de coadjuvantes, busca e filtro de peso | próxima |
+| 2 | **Grafo clicável**: canvas WebGL, painel de coadjuvantes, busca e filtro de peso | em andamento |
 | 3 | **Páginas e URLs**: uma página por personagem e por filme, estado na URL | — |
 | 4 | **Multiverso**: séries do Disney+, filmes da Sony e da Fox, variantes e graus de separação | — |
 
@@ -187,6 +200,9 @@ O [`data/graph.json`](data/graph.json) é versionado: é o que o site carrega, e
 
 ```text
 multiverse-graph/
+├── app/                      # site em Next.js (App Router)
+│   └── graph.json/route.ts   # serve data/graph.json como arquivo estático
+├── public/logo.svg
 ├── pipeline/                 # ETL: TMDB → data/graph.json
 │   ├── 01-discover.ts        # filmes da produtora
 │   ├── 02-credits.ts         # detalhes e elenco

@@ -1,0 +1,46 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-hero: #e3262f;
+  --color-hero-dark: #b81d25;
+  --color-gold: #ffd23f;
+  --color-ink: #141414;
+  --color-paper: #ffffff;
+  --color-mist: #f3f1ee;
+  --color-line: #e4dfd9;
+  --color-muted: #5b5754;
+
+  --font-display: var(--font-bangers), Impact, sans-serif;
+  --font-sans: var(--font-barlow), system-ui, sans-serif;
+  --font-cond: var(--font-barlow-condensed), var(--font-barlow), sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Retícula de quadrinho atrás do grafo */
+.halftone {
+  background-color: var(--color-paper);
+  background-image: radial-gradient(var(--color-line) 1.4px, transparent 1.5px);
+  background-size: 14px 14px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

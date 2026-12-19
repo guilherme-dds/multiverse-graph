@@ -1,11 +1,8 @@
 // Monta nós e arestas a partir das aparições, e calcula o layout.
 import { UndirectedGraph } from 'graphology';
-import fa2 from 'graphology-layout-forceatlas2';
+import forceAtlas2 from 'graphology-layout-forceatlas2';
 import type { Character, Edge, GraphFile, Variant, Work } from '../../lib/types.ts';
 import type { Appearance, CharMeta } from './types.ts';
-
-// Pacote CommonJS: no Node o import default já é a função; os tipos dizem `.default`.
-const forceAtlas2 = fa2 as unknown as typeof fa2.default;
 
 export type BuildOptions = { minWorks: number; maxOrderSingle: number };
 

@@ -5,3 +5,8 @@ node_modules/
 data/cache/
 data/raw/
 data/review.md
+
+# Next.js
+.next/
+next-env.d.ts
+*.tsbuildinfo
