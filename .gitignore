@@ -1,0 +1,7 @@
+node_modules/
+.env
+
+# Saídas regeneradas pelo pipeline (só o data/graph.json é versionado)
+data/cache/
+data/raw/
+data/review.md

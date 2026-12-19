@@ -1,0 +1,24 @@
+{
+  "name": "multiverse-graph",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Grafo navegável de personagens ligados pelas obras em que aparecem juntos (dados do TMDB).",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "graphology": "^0.26.0",
+    "graphology-layout-forceatlas2": "^0.10.1",
+    "yaml": "^2.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "graphology-types": "^0.24.8",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}
