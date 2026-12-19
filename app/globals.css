@@ -81,3 +81,13 @@ body {
 .animate-card {
   animation: card-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.animate-fade {
+  animation: fade-in 600ms ease-out;
+}

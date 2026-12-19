@@ -86,57 +86,67 @@ function bboxOf(pos: Pos): BBox {
   return { x: [Math.min(...xs), Math.max(...xs)], y: [Math.min(...ys), Math.max(...ys)] };
 }
 
+export type Ring = { r: number; weight: number };
+
 /**
- * Vista radial: o foco no centro e os vizinhos, já ordenados por filmes em
- * comum, preenchendo anéis de dentro para fora. Cada nó ocupa no anel o arco
- * do seu diâmetro em pixels mais uma folga, então avatares grandes não se
- * sobrepõem. `scale` converte pixels da tela em unidades do grafo.
+ * Vista radial: o foco no centro e os vizinhos em faixas, uma por número de
+ * filmes em comum, da mais forte (dentro) para a mais fraca (fora). Uma faixa
+ * que não cabe num anel continua no anel seguinte, mais próximo. Cada nó ocupa
+ * o arco do seu diâmetro em pixels mais uma folga, então avatares grandes não
+ * se sobrepõem. `scale` converte pixels da tela em unidades do grafo.
+ * Devolve as posições e um anel-guia por faixa.
  */
 export function radialLayout(
   focus: string,
-  neighbors: { id: string; px: number; labeled: boolean }[],
+  neighbors: { id: string; px: number; labeled: boolean; weight: number }[],
   center: { x: number; y: number },
   radius: number,
   scale: number,
-): Pos {
+): { target: Pos; guides: Ring[] } {
   const GAP = 10;
-  const inner = radius * 0.3;
-  const step = Math.max(radius * 0.13, 34 * scale);
+  const RESERVED = 56; // fresta no topo de cada anel, em pixels, para o rótulo da guia
+  const inner = radius * 0.24;
+  const bandStep = Math.max(radius * 0.12, 30 * scale);
+  const subStep = Math.max(radius * 0.06, 20 * scale);
   const target: Pos = { [focus]: center };
 
-  // distribui em anéis pelo comprimento de arco que cada nó precisa
-  const rings: { r: number; items: { id: string; arc: number }[] }[] = [];
-  let r = inner;
-  let ring: (typeof rings)[number] = { r, items: [] };
+  const rings: { r: number; weight: number; first: boolean; items: { id: string; arc: number }[] }[] = [];
   let used = 0;
   for (const n of neighbors) {
     // quem tem rótulo fixo ganha mais arco, para o nome não encostar no vizinho
     const arc = (n.px * 2 + GAP + (n.labeled ? 48 : 0)) * scale;
-    if (used + arc > 2 * Math.PI * r && ring.items.length) {
-      rings.push(ring);
-      r += step;
-      ring = { r, items: [] };
+    const ring = rings.at(-1);
+    const newBand = !ring || ring.weight !== n.weight;
+    if (newBand || used + arc > 2 * Math.PI * ring.r - RESERVED * scale) {
+      const r = !ring ? inner : ring.r + (newBand ? bandStep : subStep);
+      rings.push({ r, weight: n.weight, first: newBand, items: [] });
       used = 0;
     }
-    ring.items.push({ id: n.id, arc });
+    rings.at(-1)!.items.push({ id: n.id, arc });
     used += arc;
   }
-  if (ring.items.length) rings.push(ring);
 
-  // ajusta os anéis ao raio disponível: comprime se passarem, espalha (até 1,8×) se sobrar espaço
+  // ajusta os anéis ao raio disponível: comprime se passarem, espalha (até 1,6×) se sobrar espaço
   const last = rings.at(-1)?.r ?? inner;
-  const squeeze = last > inner ? Math.min(1.8, (radius - inner) / (last - inner)) : 1;
-  rings.forEach(({ r, items }, k) => {
+  const squeeze = last > inner ? Math.min(1.6, (radius - inner) / (last - inner)) : 1;
+  const guides: Ring[] = [];
+  rings.forEach(({ r, weight, first, items }) => {
     const rr = inner + (r - inner) * squeeze;
-    const total = items.reduce((t, i) => t + i.arc, 0);
-    let a = -Math.PI / 2 + k * 0.5;
+    if (first) guides.push({ r: rr, weight });
+    // nós espalhados por igual no arco livre do anel (tudo menos a fresta do topo)
+    const gap = Math.min(Math.PI / 2, (RESERVED * scale) / rr);
+    const span = 2 * Math.PI - gap;
+    const needed = items.reduce((t, i) => t + i.arc, 0);
+    const extra = Math.max(0, span * rr - needed) / items.length;
+    const fit = Math.min(1, (span * rr) / needed);
+    let a = -Math.PI / 2 + gap / 2;
     for (const it of items) {
-      const da = (it.arc / total) * 2 * Math.PI;
+      const da = (it.arc * fit + extra) / rr;
       target[it.id] = { x: center.x + rr * Math.cos(a + da / 2), y: center.y + rr * Math.sin(a + da / 2) };
       a += da;
     }
   });
-  return target;
+  return { target, guides };
 }
 
 /** Mistura duas cores hex: t = 0 → a, t = 1 → b. */
@@ -150,6 +160,8 @@ export default function GraphCanvas({ data, selected, minWeight, onSelect }: Gra
   const box = useRef<HTMLDivElement>(null);
   const sigma = useRef<Sigma<NodeAttrs, EdgeAttrs> | null>(null);
   const origin = useRef<Pos>({});
+  const rings = useRef<{ center: { x: number; y: number }; guides: Ring[] } | null>(null);
+  const [guides, setGuides] = useState<{ x: number; y: number; rings: { r: number; weight: number }[] } | null>(null);
   const stopAnim = useRef<() => void>(() => {});
   const [hover, setHover] = useState<HoverInfo | null>(null);
   const view = useRef({
@@ -212,8 +224,12 @@ export default function GraphCanvas({ data, selected, minWeight, onSelect }: Gra
       const scale = 1 / pxPerUnit;
       const center = { x: (bbox.x[0] + bbox.x[1]) / 2, y: (bbox.y[0] + bbox.y[1]) / 2 };
       const radius = ((Math.min(width, height) - 2 * pad) / 2) * scale;
-      const neighbors = list.map(([id]) => ({ id, px: g.getNodeAttribute(id, 'size'), labeled: view.current.labeled.has(id) }));
-      target = { ...origin.current, ...radialLayout(focus, neighbors, center, radius, scale) };
+      const neighbors = list.map(([id, weight]) => ({ id, weight, px: g.getNodeAttribute(id, 'size'), labeled: view.current.labeled.has(id) }));
+      const radial = radialLayout(focus, neighbors, center, radius, scale);
+      target = { ...origin.current, ...radial.target };
+      rings.current = { center, guides: radial.guides };
+    } else {
+      rings.current = null;
     }
     stopAnim.current();
     if (reducedMotion()) {
@@ -248,6 +264,12 @@ export default function GraphCanvas({ data, selected, minWeight, onSelect }: Gra
 
         // Rótulo com contorno escuro. Na vista radial ele aponta para fora do
         // centro (nós da esquerda escrevem à esquerda) e o foco fica com o nome embaixo.
+        // o primeiro render acontece dentro do construtor, antes de `renderer` existir
+        let ready: Sigma<NodeAttrs, EdgeAttrs> | null = null;
+        const displayed = (id: string | null) => {
+          const d = id && ready ? ready.getNodeDisplayData(id) : undefined;
+          return d && ready ? ready.framedGraphToViewport({ x: d.x, y: d.y }) : undefined;
+        };
         const drawLabel = (
           ctx: CanvasRenderingContext2D,
           d: { x: number; y: number; size: number; label: string | null },
@@ -255,9 +277,18 @@ export default function GraphCanvas({ data, selected, minWeight, onSelect }: Gra
         ) => {
           if (!d.label) return;
           const focus = view.current.selected;
-          const f = focus ? renderer.getNodeDisplayData(focus) : undefined;
-          const fc = f ? renderer.framedGraphToViewport({ x: f.x, y: f.y }) : undefined;
+          const fc = displayed(focus);
           const isFocus = fc && Math.abs(fc.x - d.x) < 1 && Math.abs(fc.y - d.y) < 1;
+          const hc = displayed(view.current.hovered);
+          const isHover = hc && Math.abs(hc.x - d.x) < 1 && Math.abs(hc.y - d.y) < 1;
+          // anel de destaque (as fotos ocupam o nó inteiro, então a cor vem por fora)
+          if (isFocus || isHover) {
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, d.size + 3, 0, Math.PI * 2);
+            ctx.strokeStyle = COLOR.accent;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
           ctx.font = `${isFocus ? '600' : st.labelWeight} ${isFocus ? st.labelSize + 2 : st.labelSize}px ${st.labelFont}`;
           let x = d.x + d.size + 5;
           let y = d.y + st.labelSize / 3;
@@ -287,6 +318,7 @@ export default function GraphCanvas({ data, selected, minWeight, onSelect }: Gra
           labelRenderedSizeThreshold: 14,
           labelDensity: 0.5,
           zIndex: true,
+          allowInvalidContainer: true, // o painel pode zerar a largura durante um redimensionamento
           stagePadding: 56,
           minCameraRatio: 0.08,
           maxCameraRatio: 2.5,
@@ -297,7 +329,7 @@ export default function GraphCanvas({ data, selected, minWeight, onSelect }: Gra
               size: { mode: 'force', value: 128 },
               drawingMode: 'background',
               keepWithinCircle: true,
-              padding: 0.12,
+              padding: 0, // com margem, o plugin recorta a foto num quadrado
               objectFit: 'cover',
               correctCentering: false,
               drawHover: () => {},
@@ -327,8 +359,14 @@ export default function GraphCanvas({ data, selected, minWeight, onSelect }: Gra
             const v = view.current;
             if (attrs.kind === 'co' && attrs.weight < v.minWeight) return { ...attrs, hidden: true };
             const focus = v.selected ?? v.hovered;
-            if (!focus) return attrs;
+            // visão geral: as 4,5 mil ligações de um filme só viravam uma trama de fundo
+            if (!focus) return attrs.kind === 'co' && attrs.weight < 2 ? { ...attrs, hidden: true } : attrs;
             if (!g.hasExtremity(edge, focus)) return { ...attrs, hidden: true };
+            if (v.selected) {
+              // no foco, os anéis já dizem a força: linha só para os principais e o nó sob o mouse
+              const other = g.opposite(v.selected, edge);
+              if (!v.labeled.has(other) && other !== v.hovered) return { ...attrs, hidden: true };
+            }
             if (attrs.kind === 'variant') return { ...attrs, color: COLOR.accent, size: 1.5, zIndex: 1 };
             const t = Math.min(1, attrs.weight / v.topWeight);
             const lit = Boolean(v.selected && v.hovered && g.hasExtremity(edge, v.hovered));
@@ -342,6 +380,7 @@ export default function GraphCanvas({ data, selected, minWeight, onSelect }: Gra
           },
         });
         renderer.setCustomBBox(bbox);
+        ready = renderer;
 
         const showCard = (node: string | null) => {
           const d = node ? renderer.getNodeDisplayData(node) : undefined;
@@ -363,7 +402,17 @@ export default function GraphCanvas({ data, selected, minWeight, onSelect }: Gra
           renderer.refresh({ skipIndexation: true });
         });
         // o cartão acompanha o nó durante zoom, arraste e animações
-        renderer.on('afterRender', () => showCard(view.current.hovered));
+        renderer.on('afterRender', () => {
+          showCard(view.current.hovered);
+          const rg = rings.current;
+          if (!rg) return setGuides(null);
+          const c = renderer.graphToViewport(rg.center);
+          setGuides({
+            x: c.x,
+            y: c.y,
+            rings: rg.guides.map(({ r, weight }) => ({ weight, r: renderer.graphToViewport({ x: rg.center.x + r, y: rg.center.y }).x - c.x })),
+          });
+        });
 
         observer = new ResizeObserver(() => renderer.refresh());
         observer.observe(box.current);
@@ -411,6 +460,19 @@ export default function GraphCanvas({ data, selected, minWeight, onSelect }: Gra
 
   return (
     <div className="relative h-full w-full">
+      {guides && (
+        // anéis-guia da vista radial, atrás do canvas: um por número de filmes em comum
+        <svg key={selected ?? ''} className="animate-fade pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
+          {guides.rings.map(({ r, weight }) => (
+            <g key={weight}>
+              <circle cx={guides.x} cy={guides.y} r={r} fill="none" stroke="#1e1f24" strokeDasharray="2 5" />
+              <text x={guides.x} y={guides.y - r - 6} textAnchor="middle" className="fill-quiet font-mono text-[10px]">
+                {Number.isFinite(weight) ? `${weight} ${weight === 1 ? 'filme' : 'filmes'}` : 'variante'}
+              </text>
+            </g>
+          ))}
+        </svg>
+      )}
       <div ref={box} className="absolute inset-0" aria-label="Grafo de personagens" role="img" />
       {hover && c && <HoverCard key={hover.id} info={hover} character={c} with={pair ? byId.get(selected!)?.name : undefined} shared={shared} />}
       <div className="glass absolute right-3 bottom-3 hidden overflow-hidden rounded-xl sm:flex">

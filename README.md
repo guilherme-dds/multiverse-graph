@@ -31,7 +31,7 @@
 ---
 
 <p align="center">
-  <img src="docs/screenshot.jpg" alt="Vista radial do Homem de Ferro: ele no centro e os parceiros de cena em anéis com as fotos dos atores, Pepper Potts e Máquina de Combate no anel mais próximo" width="100%" />
+  <img src="docs/screenshot.jpg" alt="Vista radial do Homem de Ferro: ele no centro e os parceiros de cena em anéis por número de filmes juntos, de 7 a 1, com guias rotuladas e linhas só para os dez principais" width="100%" />
 </p>
 
 ## Sobre
@@ -48,7 +48,7 @@ Os dados vêm dos **créditos de elenco do [TMDB](https://www.themoviedb.org)**.
 | --- | --- |
 | **Grafo em WebGL** | Os 303 personagens e 6 mil ligações desenhados com Sigma.js, com zoom, arrasto e botões de aproximar, afastar e ver tudo. |
 | **Avatares** | Personagens de 3 filmes ou mais aparecem com a foto do ator, desenhada direto no WebGL. |
-| **Vista radial** | Ao clicar, os parceiros de cena deixam o layout e se reorganizam em anéis ao redor do personagem, numa animação: quanto mais filmes juntos, mais perto do centro. A ligação fica mais grossa e mais vermelha conforme o número de filmes. Clicar de novo, ou `Esc`, devolve todos às posições originais. |
+| **Vista radial** | Ao clicar, os parceiros de cena deixam o layout e se reorganizam ao redor do personagem, numa animação, em anéis por número de filmes juntos: 7 no anel de dentro, 1 no de fora, cada um com uma guia rotulada. Só os dez parceiros principais ganham nome e linha; os outros ganham linha ao passar o mouse. Clicar de novo, ou `Esc`, devolve todos às posições originais. |
 | **Cartão no hover** | Passar o mouse mostra foto, ator e número de filmes; com um personagem em foco, mostra também os filmes que os dois dividem. |
 | **Entrada animada** | Ao abrir, o grafo se expande do centro até o layout. Tudo respeita o `prefers-reduced-motion`. |
 | **Painel do personagem** | Foto, intérpretes, número de filmes e de parceiros de cena, e a lista de **com quem mais contracenou**, com barra proporcional. Cada linha abre os filmes da parceria, e clicar no nome navega até o parceiro. |
@@ -215,7 +215,9 @@ O [`data/graph.json`](data/graph.json) é versionado: é o que o site carrega, e
 
 **Interface escura e minimalista.** O grafo ocupa a tela inteira e os controles flutuam por cima, como no _graph view_ do [Obsidian](https://obsidian.md/help/plugins/graph). A paleta segue o [Linear](https://linear.app/now/how-we-redesigned-the-linear-ui) e o [Geist](https://vercel.com/geist), da Vercel: fundo quase preto (`#08090a`), três tons de texto (`#ededed`, `#a0a0a0` e um mais apagado), bordas finas e a fonte Geist. Há uma cor de destaque só, o vermelho, reservada para o personagem em foco e suas ligações. As arestas são de um cinza escuro opaco: com transparência, as 6 mil linhas se somavam até virar uma mancha branca.
 
-**Vista radial em vez de destaque.** Destacar a vizinhança no layout original deixava o personagem no meio de um leque de linhas cruzando a tela. A vista radial segue o desenho clássico de redes egocêntricas, com a força da ligação virando distância do centro. O [`radialLayout`](components/graph/GraphCanvas.tsx) distribui os vizinhos em anéis pelo arco que cada um ocupa na tela (diâmetro em pixels mais folga, e espaço extra para quem tem nome), então avatares grandes não se sobrepõem. Os rótulos apontam para fora do centro. As posições são animadas com o `animateNodes` do Sigma, e a câmera fica presa à caixa do layout original (`setCustomBBox`), para não pular durante a transição.
+**Vista radial em vez de destaque.** Destacar a vizinhança no layout original deixava o personagem no meio de um leque de linhas cruzando a tela. A vista radial segue o desenho clássico de redes egocêntricas, com a força da ligação virando distância do centro. O [`radialLayout`](components/graph/GraphCanvas.tsx) cria uma faixa por número de filmes em comum e distribui os vizinhos pelo arco que cada um ocupa na tela (diâmetro em pixels mais folga, espaço extra para quem tem nome e uma fresta no topo para o rótulo da guia). Como os anéis já dizem a força da ligação, as linhas ficam só para os dez principais. As posições são animadas com o `animateNodes` do Sigma, e a câmera fica presa à caixa do layout original (`setCustomBBox`), para não pular durante a transição.
+
+**Menos linhas na visão geral.** Das 6 mil ligações, 4,5 mil são de um filme só e viravam uma trama cinza sobre o fundo. A visão geral desenha só as de 2 filmes ou mais; as demais aparecem ao focar num personagem.
 
 **Configuração em YAML.** Produtoras, filtros e parâmetros do grafo ficam em [`config.yml`](pipeline/config.yml), fora do código.
 
