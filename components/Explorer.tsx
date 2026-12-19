@@ -29,11 +29,11 @@ export default function Explorer() {
       <header className="flex flex-wrap items-center gap-x-6 gap-y-2 bg-hero px-4 py-3 text-white">
         <div className="flex items-center gap-3">
           <Image src="/logo.svg" alt="" width={36} height={36} priority />
-          <h1 className="font-display text-3xl tracking-wide whitespace-nowrap">Grafo do Multiverso</h1>
+          <h1 className="font-display text-2xl tracking-wide whitespace-nowrap md:text-3xl">Grafo do Multiverso</h1>
         </div>
         {ix && (
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-2">
-            <div className="max-w-md min-w-60 flex-1">
+          <div className="flex w-full min-w-0 flex-wrap items-center gap-x-6 gap-y-2 lg:w-auto lg:flex-1">
+            <div className="min-w-0 flex-1 basis-60 lg:max-w-md">
               <SearchBox ix={ix} onSelect={setSelected} />
             </div>
             <WeightFilter value={minWeight} max={maxWeight} onChange={setMinWeight} />

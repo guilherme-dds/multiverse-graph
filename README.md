@@ -30,6 +30,10 @@
 
 ---
 
+<p align="center">
+  <img src="docs/screenshot.jpg" alt="O Homem de Ferro selecionado: no grafo, ele em amarelo e quem contracenou com ele em vermelho; no painel, Pepper Potts em primeiro, com 7 filmes juntos" width="100%" />
+</p>
+
 ## Sobre
 
 Quantas vezes o Homem de Ferro dividiu a tela com a Pepper? Quem é o personagem mais conectado do MCU? O **Grafo do Multiverso** responde com um grafo navegável: cada personagem é um nó, e cada filme em que dois deles aparecem juntos fortalece a ligação entre eles.
@@ -49,6 +53,7 @@ Os dados vêm dos **créditos de elenco do [TMDB](https://www.themoviedb.org)**.
 | **Variantes do multiverso** | O Homem-Aranha de Tom Holland leva às versões de Tobey Maguire e Andrew Garfield, e vice-versa. |
 | **Busca** | Por nome em português ou pelo nome dos créditos: "Tony", "Bruce Banner" e "Iron Man" levam ao personagem certo. Ignora acentos e funciona só com o teclado (setas, Enter e Esc). |
 | **Filtro de parcerias** | "Juntos em N+ filmes" esconde as ligações fracas e quem fica sem nenhuma. Em 4+, sobra o núcleo dos Vingadores e dos Guardiões. |
+| **Celular** | Abaixo de 768 px, o painel desce para baixo do grafo e a busca e o filtro ganham uma linha própria. |
 | **Ponto de partida** | Sem seleção, o painel sugere os personagens mais conectados: Capitão América (143 parceiros), Thor (141) e Nick Fury (139). |
 
 ## Como funciona
