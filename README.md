@@ -9,11 +9,13 @@
 [![Node.js 24](https://img.shields.io/badge/Node.js-24-e3262f?logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-e3262f?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![TMDB API](https://img.shields.io/badge/TMDB-API_v3-e3262f?logo=themoviedatabase&logoColor=white)](https://developer.themoviedb.org)
+[![Graphology](https://img.shields.io/badge/Graphology-ForceAtlas2-e3262f)](https://graphology.github.io)
 
 [Sobre](#sobre) ·
 [Como funciona](#como-funciona) ·
 [Começando](#começando) ·
 [Normalização](#normalização-dos-personagens) ·
+[O grafo](#o-grafo) ·
 [Decisões técnicas](#decisões-técnicas) ·
 [Roteiro](#roteiro) ·
 [Autor](#autor)
@@ -46,6 +48,8 @@ flowchart LR
 | 1 | [`01-discover.ts`](pipeline/01-discover.ts) | Lista os filmes da Marvel Studios já lançados, sem documentários | `data/raw/discovered.json` |
 | 2 | [`02-credits.ts`](pipeline/02-credits.ts) | Busca detalhes e elenco de cada filme numa chamada só e descarta curtas e especiais | `data/raw/works.json`, `data/raw/credits.json` |
 | 3 | [`03-normalize.ts`](pipeline/03-normalize.ts) | Transforma o texto de cada crédito em um personagem e gera um relatório para revisão | `data/raw/normalized.json`, `data/review.md` |
+| 4 | [`04-build-graph.ts`](pipeline/04-build-graph.ts) | Cria os nós e as arestas, com peso pelo número de filmes em comum | `data/raw/graph-unlaid.json` |
+| 5 | [`05-layout.ts`](pipeline/05-layout.ts) | Pré-calcula a posição de cada nó com ForceAtlas2 | **`data/graph.json`** |
 
 ## Começando
 
@@ -59,9 +63,21 @@ cp .env.example .env    # preencha TMDB_READ_TOKEN; o .env não vai para o repos
 ```
 
 ```bash
-npm run pipeline:discover
-npm run pipeline:credits
-npm run pipeline:normalize
+npm run pipeline
+```
+
+A primeira execução faz cerca de 70 chamadas ao TMDB e leva uns 5 segundos; as seguintes saem do cache em menos de 1 segundo.
+
+| Comando | O que faz |
+| --- | --- |
+| `npm run pipeline` | Roda as cinco etapas em sequência |
+| `npm run pipeline:<etapa>` | Roda uma etapa só: `discover`, `credits`, `normalize`, `build` ou `layout` |
+| `npm run typecheck` | Checagem de tipos com `tsc` |
+
+Depois de editar o `aliases.yml`, basta refazer a parte local, sem rede:
+
+```bash
+npm run pipeline:normalize && npm run pipeline:build && npm run pipeline:layout
 ```
 
 ## Normalização dos personagens
@@ -83,6 +99,38 @@ O grafo em si é simples. O trabalho de verdade está em transformar o campo `ch
 O mapa manual fica em [`aliases.yml`](pipeline/aliases.yml), com **104 personagens** e nomes em português. Quem não está lá ainda entra no grafo: nomes que aparecem juntos num mesmo crédito são agrupados por _union-find_.
 
 **Ciclo de curadoria.** Cada execução gera o `data/review.md`, com os personagens recorrentes ainda sem configuração e os créditos em conflito. Basta acrescentar o que faltar no `aliases.yml` e rodar de novo só as etapas locais, sem rede.
+
+## O grafo
+
+**Quem vira nó.** Todo personagem do `aliases.yml`, mais quem aparece em pelo menos 2 filmes ou foi creditado entre os 10 primeiros de algum. Isso tira do grafo os figurantes de um filme só sem perder ninguém relevante.
+
+**Peso das arestas.** Cada aresta guarda dois números:
+
+- `weight`: quantos filmes os dois personagens têm em comum. É o número que o painel mostra.
+- `score`: o mesmo, ponderado pelo destaque no elenco. Protagonistas valem 1, coadjuvantes 0,5 e pontas 0,25, então uma cena pós-créditos não puxa tanto o layout quanto um filme inteiro.
+
+Variantes do multiverso ganham uma aresta própria (`kind: "variant"`) ligando-as ao personagem principal.
+
+**Layout pré-calculado e determinístico.** O ForceAtlas2 roda no pipeline com semente fixa: o site abre com o grafo já organizado, e o mesmo dado gera sempre o mesmo desenho.
+
+<details>
+<summary><b>Formato do <code>data/graph.json</code></b></summary>
+
+<br>
+
+O contrato entre o pipeline e o site fica em [`lib/types.ts`](lib/types.ts):
+
+```ts
+type GraphFile = {
+  generatedAt: string;
+  source: string;
+  works: Work[];           // filmes: id, título em português, data, pôster
+  characters: Character[]; // id, nome, aliases, intérpretes, filmes, x, y
+  edges: Edge[];           // source, target, weight, score, works, kind
+};
+```
+
+</details>
 
 ## Decisões técnicas
 

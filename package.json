@@ -8,9 +8,12 @@
     "node": ">=24"
   },
   "scripts": {
+    "pipeline": "node pipeline/run.ts",
     "pipeline:discover": "node pipeline/01-discover.ts",
     "pipeline:credits": "node pipeline/02-credits.ts",
     "pipeline:normalize": "node pipeline/03-normalize.ts",
+    "pipeline:build": "node pipeline/04-build-graph.ts",
+    "pipeline:layout": "node pipeline/05-layout.ts",
     "typecheck": "tsc"
   },
   "dependencies": {
