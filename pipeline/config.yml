@@ -1,0 +1,31 @@
+# Configuração do pipeline. Ids são do TMDB.
+
+language: pt-BR          # idioma dos títulos (os nomes de personagem vêm em inglês)
+
+companies:
+  - 420                  # Marvel Studios
+
+excludeGenres:
+  - 99                   # Documentário
+
+minRuntime: 60           # descarta curtas e especiais (minutos)
+
+include: []              # ids de filme para forçar, mesmo fora da busca
+exclude:                 # ids de filme para remover (Marvel Studios, mas fora do MCU)
+  - 14611                # Ultimate Avengers 2 (2006, animação)
+  - 13647                # The Invincible Iron Man (2007, animação)
+  - 14830                # Doctor Strange (2007, animação)
+  - 14613                # Next Avengers: Heroes of Tomorrow (2008, animação)
+  - 1250                 # Ghost Rider (2007)
+  - 559                  # Spider-Man 3 (2007) — volta na fase 4, com as variantes
+  - 1979                 # Fantastic Four: Rise of the Silver Surfer (2007)
+  - 13056                # Punisher: War Zone (2008)
+  - 1823245              # VisionQuest Official Podcast
+
+graph:
+  minWorks: 2            # personagem entra se aparece em pelo menos N obras...
+  maxOrderSingle: 10     # ...ou se foi creditado entre os N primeiros de alguma obra
+
+layout:
+  iterations: 800
+  seed: 42               # mesma semente = mesmo desenho a cada execução
