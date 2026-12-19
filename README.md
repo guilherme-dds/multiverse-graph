@@ -14,7 +14,7 @@
 [![Sigma.js 3](https://img.shields.io/badge/Sigma.js-3_WebGL-e3262f)](https://www.sigmajs.org)
 [![TMDB API](https://img.shields.io/badge/TMDB-API_v3-e3262f?logo=themoviedatabase&logoColor=white)](https://developer.themoviedb.org)
 [![Graphology](https://img.shields.io/badge/Graphology-ForceAtlas2-e3262f)](https://graphology.github.io)
-[![Vitest](https://img.shields.io/badge/Vitest-47_testes-e3262f?logo=vitest&logoColor=white)](tests/pipeline.test.ts)
+[![Vitest](https://img.shields.io/badge/Vitest-58_testes-e3262f?logo=vitest&logoColor=white)](tests)
 
 [Sobre](#sobre) ·
 [Funcionalidades](#funcionalidades) ·
@@ -45,6 +45,9 @@ Os dados vêm dos **créditos de elenco do [TMDB](https://www.themoviedb.org)**.
 | **Grafo em WebGL** | Os 303 personagens e 6 mil ligações desenhados com Sigma.js, com zoom, arrasto e botões de aproximar, afastar e ver tudo. |
 | **Foco num personagem** | Ao clicar, o personagem fica em amarelo, quem contracenou com ele em vermelho e o resto some ao fundo; a câmera centraliza nele. |
 | **Prévia no hover** | Passar o mouse destaca a vizinhança antes de clicar. |
+| **Painel do personagem** | Foto, intérpretes, número de filmes e de parceiros de cena, e a lista de **com quem mais contracenou**, com barra proporcional e os filmes de cada parceria. Clicar num parceiro navega até ele. |
+| **Variantes do multiverso** | O Homem-Aranha de Tom Holland leva às versões de Tobey Maguire e Andrew Garfield, e vice-versa. |
+| **Ponto de partida** | Sem seleção, o painel sugere os personagens mais conectados: Capitão América (143 parceiros), Thor (141) e Nick Fury (139). |
 
 ## Como funciona
 
@@ -112,7 +115,10 @@ npm run pipeline:normalize && npm run pipeline:build && npm run pipeline:layout
 npm test
 ```
 
-Os 47 testes em [`tests/pipeline.test.ts`](tests/pipeline.test.ts) não usam rede: rodam sobre créditos de exemplo no formato do TMDB. Eles cobrem cada regra da normalização da tabela abaixo, os pesos das arestas, o filtro de nós, as arestas de variante e o determinismo do layout.
+Os testes não usam rede nem navegador:
+
+- [`tests/pipeline.test.ts`](tests/pipeline.test.ts) (47) roda sobre créditos de exemplo no formato do TMDB e cobre cada regra da normalização da tabela abaixo, os pesos das arestas, o filtro de nós, as arestas de variante e o determinismo do layout;
+- [`tests/queries.test.ts`](tests/queries.test.ts) (11) cobre as consultas do site: ordem dos parceiros de cena, filtro por filmes em comum, variantes e busca.
 
 </details>
 
@@ -195,6 +201,8 @@ O [`data/graph.json`](data/graph.json) é versionado: é o que o site carrega, e
 
 **Seleção sem recriar o grafo.** O grafo do Graphology e o renderizador do Sigma são criados uma vez. Seleção, hover e filtros mudam só os _reducers_, funções que decidem a cor, o tamanho e a visibilidade de cada nó e aresta no próximo quadro. Por isso trocar de personagem é instantâneo mesmo com 6 mil arestas.
 
+**Consultas fora dos componentes.** Tudo o que o painel mostra sai de funções puras em [`lib/queries.ts`](lib/queries.ts) (`coStars`, `variantsOf`, `mostConnected`), testadas sem React. Os componentes só desenham.
+
 **Configuração em YAML.** Produtoras, filtros e parâmetros do grafo ficam em [`config.yml`](pipeline/config.yml), fora do código.
 
 **A busca do TMDB precisa de curadoria.** Filtrar pela produtora Marvel Studios (id `420`) traz também os _One-Shots_, curtas do Groot, animações de 2007 e filmes da Fox e da Sony. O pipeline descarta tudo abaixo de 60 minutos, e o que sobra fora do MCU fica numa lista de `exclude` comentada no `config.yml`. O resultado são os 39 filmes do MCU, de _Homem de Ferro_ (2008) a _Vingadores: Doutor Destino_ (2026).
@@ -216,7 +224,8 @@ multiverse-graph/
 │   └── graph.json/route.ts   # serve data/graph.json como arquivo estático
 ├── components/
 │   ├── Explorer.tsx          # carrega o grafo e guarda a seleção
-│   └── graph/GraphCanvas.tsx # Sigma.js: desenho, foco, hover e zoom
+│   ├── graph/GraphCanvas.tsx # Sigma.js: desenho, foco, hover e zoom
+│   └── panel/CharacterPanel.tsx  # parceiros de cena, filmes e variantes
 ├── public/logo.svg
 ├── pipeline/                 # ETL: TMDB → data/graph.json
 │   ├── 01-discover.ts        # filmes da produtora
@@ -228,7 +237,9 @@ multiverse-graph/
 │   ├── lib/                  # cliente TMDB, normalizador, grafo, E/S
 │   ├── config.yml            # produtoras, filtros, parâmetros do grafo
 │   └── aliases.yml           # mapa curado de personagens
-├── lib/types.ts              # contrato do graph.json, compartilhado com o site
+├── lib/
+│   ├── types.ts              # contrato do graph.json, compartilhado com o site
+│   └── queries.ts            # consultas do painel e da busca
 ├── data/graph.json           # saída versionada
 ├── tests/                    # Vitest, sem rede
 └── .env.example              # TMDB_READ_TOKEN, sem valor

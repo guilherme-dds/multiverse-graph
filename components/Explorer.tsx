@@ -1,14 +1,17 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import GraphCanvas from '@/components/graph/GraphCanvas';
+import CharacterPanel from '@/components/panel/CharacterPanel';
+import { indexGraph } from '@/lib/queries';
 import type { GraphFile } from '@/lib/types';
 
 export default function Explorer() {
   const [data, setData] = useState<GraphFile | null>(null);
   const [error, setError] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
+  const ix = useMemo(() => (data ? indexGraph(data) : null), [data]);
 
   useEffect(() => {
     fetch('/graph.json')
@@ -17,8 +20,6 @@ export default function Explorer() {
       .catch(() => setError(true));
   }, []);
 
-  const current = data && selected ? data.characters.find((c) => c.id === selected) : null;
-
   return (
     <div className="flex h-full flex-col">
       <header className="flex items-center gap-3 bg-hero px-4 py-3 text-white">
@@ -26,19 +27,27 @@ export default function Explorer() {
         <h1 className="font-display text-3xl tracking-wide">Grafo do Multiverso</h1>
       </header>
 
-      <main className="halftone relative flex-1">
-        {data ? (
-          <GraphCanvas data={data} selected={selected} minWeight={1} onSelect={setSelected} />
-        ) : (
-          <p className="grid h-full place-items-center text-lg text-muted">
-            {error ? 'Não foi possível carregar o grafo.' : 'Carregando o multiverso…'}
+      <main className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_minmax(0,45%)] md:grid-cols-[minmax(0,1fr)_400px] md:grid-rows-1">
+        <div className="halftone relative min-h-0 border-b-3 border-ink md:border-r-3 md:border-b-0">
+          {data ? (
+            <GraphCanvas data={data} selected={selected} minWeight={1} onSelect={setSelected} />
+          ) : (
+            <p className="grid h-full place-items-center text-lg text-muted">
+              {error ? 'Não foi possível carregar o grafo.' : 'Carregando o multiverso…'}
+            </p>
+          )}
+        </div>
+
+        <aside className="flex min-h-0 flex-col overflow-y-auto bg-paper" aria-live="polite">
+          {ix && <CharacterPanel ix={ix} id={selected} minWeight={1} onSelect={setSelected} />}
+          <p className="mt-auto px-5 pt-2 pb-4 text-xs text-muted">
+            Dados do{' '}
+            <a href="https://www.themoviedb.org" className="underline">
+              TMDB
+            </a>
+            . This product uses the TMDB API but is not endorsed or certified by TMDB.
           </p>
-        )}
-        {data && (
-          <p className="pointer-events-none absolute bottom-3 left-3 rounded-lg border-2 border-ink bg-paper px-3 py-2 font-cond text-lg font-bold shadow-[3px_3px_0_#141414]">
-            {current ? `${current.name} · ${current.works.length} filmes` : 'Clique num personagem'}
-          </p>
-        )}
+        </aside>
       </main>
     </div>
   );
