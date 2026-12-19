@@ -1,0 +1,361 @@
+# Mapa manual de personagens. A chave é o id usado nas URLs (/personagem/<id>).
+# `aliases` são os nomes como o TMDB escreve nos créditos (em inglês).
+# Na comparação, maiúsculas, acentos, pontuação e um prefixo "The"/"Young"/
+# "Baby" são ignorados: "The Vision" = "Vision", "Young Thor" = "Thor".
+#
+# Num crédito com dois personagens configurados ("Sam Wilson / Captain
+# America"), vence o primeiro nome. Evite aliases ambíguos (ex.: "Wasp" serve
+# para Hope e para Janet): prefira o nome civil.
+#
+# Personagens que não estão aqui ainda entram no grafo: nomes que aparecem
+# juntos num crédito são agrupados sozinhos. Depois de rodar o pipeline, veja
+# data/review.md para os grupos que valem entrar aqui.
+
+characters:
+  # --- Vingadores originais ---
+  homem-de-ferro:
+    name: Homem de Ferro
+    aliases: [Tony Stark, Iron Man, Anthony Stark]
+  capitao-america:
+    name: Capitão América
+    aliases: [Steve Rogers, Captain America]
+  thor:
+    name: Thor
+    aliases: [Thor, Thor Odinson]
+  viuva-negra:
+    name: Viúva Negra
+    aliases: [Natasha Romanoff, Black Widow, Natasha Romanova]
+  hulk:
+    name: Hulk
+    aliases: [Bruce Banner, Hulk, Smart Hulk, Professor Hulk, The Incredible Hulk, Incredible Hulk]
+  gaviao-arqueiro:
+    name: Gavião Arqueiro
+    aliases: [Clint Barton, Hawkeye, Ronin]
+  loki:
+    name: Loki
+    aliases: [Loki, Loki Laufeyson]
+  nick-fury:
+    name: Nick Fury
+    aliases: [Nick Fury, Nicholas Fury, Nicholas J. Fury]
+  maquina-de-combate:
+    name: Máquina de Combate
+    aliases: [James Rhodes, War Machine, Rhodey, Iron Patriot, James 'Rhodey' Rhodes, Lt. Col. James Rhodes, Colonel James Rhodes]
+
+  # --- Era de Ultron em diante ---
+  feiticeira-escarlate:
+    name: Feiticeira Escarlate
+    aliases: [Wanda Maximoff, Scarlet Witch, Wanda]
+  visao:
+    name: Visão
+    aliases: [Vision]
+  soldado-invernal:
+    name: Soldado Invernal
+    aliases: [Bucky Barnes, James Buchanan Barnes, Winter Soldier, James 'Bucky' Barnes, White Wolf]
+  falcao:
+    name: Falcão
+    aliases: [Sam Wilson, Falcon]
+  homem-aranha:
+    name: Homem-Aranha
+    aliases: [Peter Parker, Spider-Man]
+  pantera-negra:
+    name: Pantera Negra
+    aliases: [T'Challa, Black Panther]
+  doutor-estranho:
+    name: Doutor Estranho
+    aliases: [Stephen Strange, Doctor Strange, Dr. Stephen Strange]
+  homem-formiga:
+    name: Homem-Formiga
+    aliases: [Scott Lang, Ant-Man]
+  vespa:
+    name: Vespa
+    aliases: [Hope van Dyne]
+  capita-marvel:
+    name: Capitã Marvel
+    aliases: [Carol Danvers, Captain Marvel, Vers]
+
+  # --- Guardiões ---
+  senhor-das-estrelas:
+    name: Senhor das Estrelas
+    aliases: [Peter Quill, Star-Lord, Quill]
+  gamora:
+    name: Gamora
+    aliases: [Gamora]
+  rocket:
+    name: Rocket
+    aliases: [Rocket, Rocket Raccoon]
+  groot:
+    name: Groot
+    aliases: [Groot]
+  drax:
+    name: Drax
+    aliases: [Drax, Drax the Destroyer]
+  nebulosa:
+    name: Nebulosa
+    aliases: [Nebula]
+  mantis:
+    name: Mantis
+    aliases: [Mantis]
+  yondu:
+    name: Yondu
+    aliases: [Yondu, Yondu Udonta]
+  kraglin:
+    name: Kraglin
+    aliases: [Kraglin]
+  ego:
+    name: Ego
+    aliases: [Ego]
+  colecionador:
+    name: Colecionador
+    aliases: [Taneleer Tivan, The Collector]
+  ronan:
+    name: Ronan
+    aliases: [Ronan, Ronan the Accuser]
+
+  # --- Coadjuvantes recorrentes ---
+  pepper-potts:
+    name: Pepper Potts
+    aliases: [Pepper Potts, Virginia 'Pepper' Potts, Virginia Potts, Rescue]
+  happy-hogan:
+    name: Happy Hogan
+    aliases: [Happy Hogan, Harold 'Happy' Hogan, Happy, Hogan]
+  howard-stark:
+    name: Howard Stark
+    aliases: [Howard Stark]
+  jarvis:
+    name: J.A.R.V.I.S.
+    aliases: [J.A.R.V.I.S., Jarvis]
+  friday:
+    name: F.R.I.D.A.Y.
+    aliases: [F.R.I.D.A.Y., Friday]
+  phil-coulson:
+    name: Phil Coulson
+    aliases: [Phil Coulson, Agent Coulson, Agent Phil Coulson, Coulson]
+  maria-hill:
+    name: Maria Hill
+    aliases: [Maria Hill, Agent Maria Hill]
+  sharon-carter:
+    name: Sharon Carter
+    aliases: [Sharon Carter, Agent 13]
+  peggy-carter:
+    name: Peggy Carter
+    aliases: [Peggy Carter, Agent Peggy Carter]
+  jasper-sitwell:
+    name: Jasper Sitwell
+    aliases: [Jasper Sitwell, Agent Sitwell]
+  alexander-pierce:
+    name: Alexander Pierce
+    aliases: [Alexander Pierce]
+  brock-rumlow:
+    name: Ossos Cruzados
+    aliases: [Brock Rumlow, Crossbones]
+  caveira-vermelha:
+    name: Caveira Vermelha
+    aliases: [Johann Schmidt, Red Skull]
+  arnim-zola:
+    name: Arnim Zola
+    aliases: [Arnim Zola, Dr. Arnim Zola]
+  thaddeus-ross:
+    name: Thaddeus Ross
+    aliases: [Thaddeus Ross, General 'Thunderbolt' Ross, Thunderbolt Ross, Secretary Ross, Secretary of State Thaddeus Ross, President Ross, President Thaddeus Ross, Red Hulk]
+  betty-ross:
+    name: Betty Ross
+    aliases: [Betty Ross]
+  abominavel:
+    name: Abominável
+    aliases: [Emil Blonsky, Abomination, Abonimation]
+  everett-ross:
+    name: Everett Ross
+    aliases: [Everett K. Ross, Everett Ross]
+  zemo:
+    name: Zemo
+    aliases: [Helmut Zemo, Baron Zemo, Zemo]
+  talos:
+    name: Talos
+    aliases: [Talos]
+
+  # --- Asgard ---
+  odin:
+    name: Odin
+    aliases: [Odin]
+  frigga:
+    name: Frigga
+    aliases: [Frigga]
+  heimdall:
+    name: Heimdall
+    aliases: [Heimdall]
+  sif:
+    name: Sif
+    aliases: [Sif, Lady Sif]
+  volstagg:
+    name: Volstagg
+    aliases: [Volstagg]
+  fandral:
+    name: Fandral
+    aliases: [Fandral]
+  hogun:
+    name: Hogun
+    aliases: [Hogun]
+  jane-foster:
+    name: Jane Foster
+    aliases: [Jane Foster, Mighty Thor]
+  erik-selvig:
+    name: Erik Selvig
+    aliases: [Erik Selvig, Dr. Erik Selvig, Selvig]
+  darcy-lewis:
+    name: Darcy Lewis
+    aliases: [Darcy Lewis, Darcy]
+  valquiria:
+    name: Valquíria
+    aliases: [Valkyrie, Brunnhilde]
+  korg:
+    name: Korg
+    aliases: [Korg]
+  hela:
+    name: Hela
+    aliases: [Hela]
+
+  # --- Wakanda ---
+  shuri:
+    name: Shuri
+    aliases: [Shuri]
+  okoye:
+    name: Okoye
+    aliases: [Okoye]
+  ramonda:
+    name: Ramonda
+    aliases: [Ramonda, Queen Ramonda]
+  m-baku:
+    name: M'Baku
+    aliases: [M'Baku]
+  ayo:
+    name: Ayo
+    aliases: [Ayo]
+  killmonger:
+    name: Killmonger
+    aliases: [Erik Killmonger, N'Jadaka, Killmonger]
+  t-chaka:
+    name: T'Chaka
+    aliases: [T'Chaka, King T'Chaka]
+
+  # --- Homem-Aranha ---
+  tia-may:
+    name: Tia May
+    aliases: [May Parker, Aunt May]
+  ned-leeds:
+    name: Ned Leeds
+    aliases: [Ned Leeds, Ned]
+  mj:
+    name: MJ
+    aliases: [MJ, Michelle, Michelle Jones, Michelle Jones-Watson]
+  abutre:
+    name: Abutre
+    aliases: [Adrian Toomes, Vulture]
+  mysterio:
+    name: Mysterio
+    aliases: [Quentin Beck, Mysterio]
+
+  # --- Homem-Formiga ---
+  hank-pym:
+    name: Hank Pym
+    aliases: [Hank Pym, Dr. Hank Pym, Pym]
+  janet-van-dyne:
+    name: Janet van Dyne
+    aliases: [Janet van Dyne, Janet]
+  cassie-lang:
+    name: Cassie Lang
+    aliases: [Cassie Lang, Cassie]
+  kang:
+    name: Kang
+    aliases: [Kang, Kang the Conqueror, He Who Remains]
+
+  # --- Saga do Infinito: Ordem Negra ---
+  thanos:
+    name: Thanos
+    aliases: [Thanos]
+  ebony-maw:
+    name: Fauce de Ébano
+    aliases: [Ebony Maw]
+  corvus-glaive:
+    name: Corvus Glaive
+    aliases: [Corvus Glaive]
+  proxima-midnight:
+    name: Próxima Meia-Noite
+    aliases: [Proxima Midnight]
+  cull-obsidian:
+    name: Fauce Negra
+    aliases: [Cull Obsidian]
+
+  # --- Fase 4 em diante ---
+  wong:
+    name: Wong
+    aliases: [Wong]
+  christine-palmer:
+    name: Christine Palmer
+    aliases: [Christine Palmer, Dr. Christine Palmer]
+  yelena-belova:
+    name: Yelena Belova
+    aliases: [Yelena Belova, Yelena]
+  guardiao-vermelho:
+    name: Guardião Vermelho
+    aliases: [Alexei Shostakov, Red Guardian, Alexei]
+  fantasma:
+    name: Fantasma
+    aliases: [Ava Starr, Ghost]
+  john-walker:
+    name: John Walker
+    aliases: [John Walker, U.S. Agent, US Agent]
+  valentina:
+    name: Valentina Allegra de Fontaine
+    aliases: [Valentina Allegra de Fontaine, Contessa Valentina Allegra de Fontaine, Valentina]
+  monica-rambeau:
+    name: Monica Rambeau
+    aliases: [Monica Rambeau, Photon]
+  kamala-khan:
+    name: Ms. Marvel
+    aliases: [Kamala Khan, Ms. Marvel]
+  shang-chi:
+    name: Shang-Chi
+    aliases: [Shang-Chi]
+  deadpool:
+    name: Deadpool
+    aliases: [Wade Wilson, Deadpool]
+  wolverine:
+    name: Wolverine
+    aliases: [Logan, Wolverine]
+  doutor-destino:
+    name: Doutor Destino
+    aliases: [Victor von Doom, Doctor Doom]
+  senhor-fantastico:
+    name: Senhor Fantástico
+    aliases: [Reed Richards, Mister Fantastic]
+  mulher-invisivel:
+    name: Mulher Invisível
+    aliases: [Sue Storm, Susan Storm, Invisible Woman]
+  tocha-humana:
+    name: Tocha Humana
+    aliases: [Johnny Storm, Human Torch]
+  coisa:
+    name: Coisa
+    aliases: [Ben Grimm, The Thing]
+
+  # --- Variantes do multiverso: nós próprios, ligados ao principal por aresta "variant" ---
+  homem-aranha-raimi:
+    name: Homem-Aranha (Tobey Maguire)
+    variantOf: homem-aranha
+  homem-aranha-webb:
+    name: Homem-Aranha (Andrew Garfield)
+    variantOf: homem-aranha
+
+# Força um ator para um personagem. `character` (opcional) exige que o crédito
+# contenha esse nome.
+actorOverrides:
+  - actor: Tobey Maguire
+    character: Peter Parker
+    to: homem-aranha-raimi
+  - actor: Andrew Garfield
+    character: Peter Parker
+    to: homem-aranha-webb
+
+# Nomes descartados além das palavras genéricas embutidas no normalizador.
+ignore:
+  - Stan Lee Cameo

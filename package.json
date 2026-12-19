@@ -10,6 +10,7 @@
   "scripts": {
     "pipeline:discover": "node pipeline/01-discover.ts",
     "pipeline:credits": "node pipeline/02-credits.ts",
+    "pipeline:normalize": "node pipeline/03-normalize.ts",
     "typecheck": "tsc"
   },
   "dependencies": {

@@ -13,6 +13,7 @@
 [Sobre](#sobre) ·
 [Como funciona](#como-funciona) ·
 [Começando](#começando) ·
+[Normalização](#normalização-dos-personagens) ·
 [Decisões técnicas](#decisões-técnicas) ·
 [Roteiro](#roteiro) ·
 [Autor](#autor)
@@ -44,6 +45,7 @@ flowchart LR
 | :-: | --- | --- | --- |
 | 1 | [`01-discover.ts`](pipeline/01-discover.ts) | Lista os filmes da Marvel Studios já lançados, sem documentários | `data/raw/discovered.json` |
 | 2 | [`02-credits.ts`](pipeline/02-credits.ts) | Busca detalhes e elenco de cada filme numa chamada só e descarta curtas e especiais | `data/raw/works.json`, `data/raw/credits.json` |
+| 3 | [`03-normalize.ts`](pipeline/03-normalize.ts) | Transforma o texto de cada crédito em um personagem e gera um relatório para revisão | `data/raw/normalized.json`, `data/review.md` |
 
 ## Começando
 
@@ -59,7 +61,28 @@ cp .env.example .env    # preencha TMDB_READ_TOKEN; o .env não vai para o repos
 ```bash
 npm run pipeline:discover
 npm run pipeline:credits
+npm run pipeline:normalize
 ```
+
+## Normalização dos personagens
+
+O grafo em si é simples. O trabalho de verdade está em transformar o campo `character` do TMDB, que é **texto livre**, em uma identidade confiável. O mesmo personagem aparece escrito de várias formas, e o mesmo crédito pode citar mais de um.
+
+| Crédito no TMDB | O que acontece | Resultado |
+| --- | --- | --- |
+| `Tony Stark / Iron Man (voice)` | separa por `/` e remove parênteses | `homem-de-ferro` |
+| `Iron Man` em outro filme | o alias leva ao mesmo nó | `homem-de-ferro` |
+| `Bruce Banner` (Norton) e `Bruce Banner / Hulk` (Ruffalo) | o nó é o **personagem**, o ator vira variante | `hulk`, com 2 intérpretes |
+| `Young Thor`, `Baby Groot`, `The Vision` | ignora o prefixo na comparação | `thor`, `groot`, `visao` |
+| `Sam Wilson / Captain America` | dois personagens configurados: **vence o primeiro nome** | `falcao` |
+| `Talos / Nick Fury` | parte não configurada **não é fundida** a um personagem configurado | `talos` não vira Fury |
+| `Kraglin / On-Set Rocket` | crédito de bastidor (on-set, double, reference) é descartado | `kraglin` |
+| `Reporter #2`, `S.H.I.E.L.D. Agent`, `Ross's Aide` | figurantes e subordinados são descartados | — |
+| `Peter Parker / Spider-Man` (Tobey Maguire) | regra por ator separa as variantes do multiverso | `homem-aranha-raimi` |
+
+O mapa manual fica em [`aliases.yml`](pipeline/aliases.yml), com **104 personagens** e nomes em português. Quem não está lá ainda entra no grafo: nomes que aparecem juntos num mesmo crédito são agrupados por _union-find_.
+
+**Ciclo de curadoria.** Cada execução gera o `data/review.md`, com os personagens recorrentes ainda sem configuração e os créditos em conflito. Basta acrescentar o que faltar no `aliases.yml` e rodar de novo só as etapas locais, sem rede.
 
 ## Decisões técnicas
 
