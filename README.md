@@ -17,9 +17,9 @@
 [Começando](#começando) ·
 [Normalização](#normalização-dos-personagens) ·
 [O grafo](#o-grafo) ·
+[Os dados](#os-dados) ·
 [Decisões técnicas](#decisões-técnicas) ·
-[Roteiro](#roteiro) ·
-[Autor](#autor)
+[Roteiro](#roteiro)
 
 </div>
 
@@ -147,6 +147,23 @@ type GraphFile = {
 
 </details>
 
+## Os dados
+
+O [`data/graph.json`](data/graph.json) é versionado: é o que o site carrega, e a cada atualização o diff mostra exatamente o que mudou.
+
+| | |
+| --- | --- |
+| **Filmes** | 39, de _Homem de Ferro_ (2008) a _Vingadores: Doutor Destino_ (2026) |
+| **Personagens** | 303 nós, saídos de 2.918 linhas de elenco |
+| **Ligações** | 6.098 de coaparição e 2 de variante |
+| **Tamanho** | 687 KB |
+
+**Mais filmes:** Nick Fury (12), Capitão América e Thor (11), Homem de Ferro e Hulk (10).
+
+**Mais conectados:** Capitão América contracenou com 143 personagens, Thor com 141 e Nick Fury com 139.
+
+**Duplas mais frequentes, com 7 filmes juntos:** Capitão América e Falcão, Capitão América e Viúva Negra, Homem de Ferro e Pepper Potts, Thor e Loki, Falcão e Soldado Invernal.
+
 ## Decisões técnicas
 
 **Cliente do TMDB enxuto, sem SDK.** O [`tmdb.ts`](pipeline/lib/tmdb.ts) usa o `fetch` nativo e faz três coisas: guarda cada resposta em `data/cache/` com validade por rota, limita a 8 requisições simultâneas e repete em `429` e `5xx`, respeitando o `Retry-After`. Rodar o pipeline de novo custa zero chamadas de rede.
@@ -161,10 +178,30 @@ type GraphFile = {
 
 | Fase | Entrega | Status |
 | :-: | --- | :-: |
-| 1 | **Pipeline de dados**: coleta no TMDB, normalização dos personagens, grafo e layout | em andamento |
-| 2 | **Grafo clicável**: canvas WebGL, painel de coadjuvantes, busca e filtro de peso | — |
+| 1 | **Pipeline de dados**: coleta no TMDB, normalização dos personagens, grafo e layout | ✅ |
+| 2 | **Grafo clicável**: canvas WebGL, painel de coadjuvantes, busca e filtro de peso | próxima |
 | 3 | **Páginas e URLs**: uma página por personagem e por filme, estado na URL | — |
 | 4 | **Multiverso**: séries do Disney+, filmes da Sony e da Fox, variantes e graus de separação | — |
+
+## Estrutura do repositório
+
+```text
+multiverse-graph/
+├── pipeline/                 # ETL: TMDB → data/graph.json
+│   ├── 01-discover.ts        # filmes da produtora
+│   ├── 02-credits.ts         # detalhes e elenco
+│   ├── 03-normalize.ts       # crédito → personagem, relatório de revisão
+│   ├── 04-build-graph.ts     # nós e arestas com peso
+│   ├── 05-layout.ts          # posições com ForceAtlas2
+│   ├── run.ts                # roda as cinco etapas
+│   ├── lib/                  # cliente TMDB, normalizador, grafo, E/S
+│   ├── config.yml            # produtoras, filtros, parâmetros do grafo
+│   └── aliases.yml           # mapa curado de personagens
+├── lib/types.ts              # contrato do graph.json, compartilhado com o site
+├── data/graph.json           # saída versionada
+├── tests/                    # Vitest, sem rede
+└── .env.example              # TMDB_READ_TOKEN, sem valor
+```
 
 ## Autor
 
