@@ -405,7 +405,7 @@ export default function GraphCanvas({ data, selected, minWeight, onSelect }: Gra
         renderer.on('afterRender', () => {
           showCard(view.current.hovered);
           const rg = rings.current;
-          if (!rg) return setGuides(null);
+          if (!rg || !view.current.selected) return setGuides(null);
           const c = renderer.graphToViewport(rg.center);
           setGuides({
             x: c.x,
@@ -425,6 +425,8 @@ export default function GraphCanvas({ data, selected, minWeight, onSelect }: Gra
 
     return () => {
       cancelled = true;
+      rings.current = null;
+      setGuides(null);
       stopAnim.current();
       observer?.disconnect();
       sigma.current?.kill();
@@ -460,7 +462,7 @@ export default function GraphCanvas({ data, selected, minWeight, onSelect }: Gra
 
   return (
     <div className="relative h-full w-full">
-      {guides && (
+      {guides && selected && (
         // anéis-guia da vista radial, atrás do canvas: um por número de filmes em comum
         <svg key={selected ?? ''} className="animate-fade pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
           {guides.rings.map(({ r, weight }) => (

@@ -66,7 +66,7 @@ export default function Explorer() {
         <div className="glass pointer-events-auto flex h-11 items-center gap-2.5 rounded-xl px-3">
           <Image src="/logo.svg" alt="" width={22} height={22} priority />
           <h1 className="sr-only text-sm font-medium whitespace-nowrap sm:not-sr-only">Grafo do Multiverso</h1>
-          {data && <span className="hidden font-mono text-xs text-quiet sm:inline">MCU · {data.works.length} filmes</span>}
+          {data && <span className="hidden font-mono text-xs text-quiet xl:inline">MCU · {data.works.length} filmes</span>}
         </div>
         {ix && (
           <div className="pointer-events-auto min-w-0 flex-1 sm:max-w-sm">
