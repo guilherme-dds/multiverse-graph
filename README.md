@@ -12,6 +12,7 @@
 
 [Sobre](#sobre) ·
 [Como funciona](#como-funciona) ·
+[Começando](#começando) ·
 [Decisões técnicas](#decisões-técnicas) ·
 [Roteiro](#roteiro) ·
 [Autor](#autor)
@@ -39,6 +40,27 @@ flowchart LR
     json --> site[site<br/>grafo no navegador]
 ```
 
+| Etapa | Script | O que faz | Saída |
+| :-: | --- | --- | --- |
+| 1 | [`01-discover.ts`](pipeline/01-discover.ts) | Lista os filmes da Marvel Studios já lançados, sem documentários | `data/raw/discovered.json` |
+| 2 | [`02-credits.ts`](pipeline/02-credits.ts) | Busca detalhes e elenco de cada filme numa chamada só e descarta curtas e especiais | `data/raw/works.json`, `data/raw/credits.json` |
+
+## Começando
+
+**Pré-requisitos:** [Node.js](https://nodejs.org) 24 ou mais recente e um token de leitura da API do TMDB, gratuito em [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api).
+
+```bash
+git clone https://github.com/guilherme-dds/multiverse-graph.git
+cd multiverse-graph
+npm install
+cp .env.example .env    # preencha TMDB_READ_TOKEN; o .env não vai para o repositório
+```
+
+```bash
+npm run pipeline:discover
+npm run pipeline:credits
+```
+
 ## Decisões técnicas
 
 **Cliente do TMDB enxuto, sem SDK.** O [`tmdb.ts`](pipeline/lib/tmdb.ts) usa o `fetch` nativo e faz três coisas: guarda cada resposta em `data/cache/` com validade por rota, limita a 8 requisições simultâneas e repete em `429` e `5xx`, respeitando o `Retry-After`. Rodar o pipeline de novo custa zero chamadas de rede.
@@ -46,6 +68,8 @@ flowchart LR
 **TypeScript sem etapa de build.** O Node 24 executa `.ts` direto (_type stripping_), então os scripts rodam com `node arquivo.ts`. O `tsc` serve só para checar os tipos.
 
 **Configuração em YAML.** Produtoras, filtros e parâmetros do grafo ficam em [`config.yml`](pipeline/config.yml), fora do código.
+
+**A busca do TMDB precisa de curadoria.** Filtrar pela produtora Marvel Studios (id `420`) traz também os _One-Shots_, curtas do Groot, animações de 2007 e filmes da Fox e da Sony. O pipeline descarta tudo abaixo de 60 minutos, e o que sobra fora do MCU fica numa lista de `exclude` comentada no `config.yml`. O resultado são os 39 filmes do MCU, de _Homem de Ferro_ (2008) a _Vingadores: Doutor Destino_ (2026).
 
 ## Roteiro
 

@@ -8,6 +8,8 @@
     "node": ">=24"
   },
   "scripts": {
+    "pipeline:discover": "node pipeline/01-discover.ts",
+    "pipeline:credits": "node pipeline/02-credits.ts",
     "typecheck": "tsc"
   },
   "dependencies": {
