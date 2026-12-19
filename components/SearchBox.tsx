@@ -1,13 +1,13 @@
 'use client';
 
-// Busca com lista de sugestões acessível (padrão combobox do WAI-ARIA):
-// setas navegam, Enter escolhe, Esc fecha.
+// Busca no estilo paleta de comandos, com lista de sugestões acessível
+// (padrão combobox do WAI-ARIA): setas navegam, Enter escolhe, Esc fecha.
 import { useId, useState } from 'react';
 import { type GraphIndex, searchCharacters } from '@/lib/queries';
 
-type Props = { ix: GraphIndex; onSelect: (id: string) => void };
+type Props = { ix: GraphIndex; onSelect: (id: string) => void; ref?: React.Ref<HTMLInputElement> };
 
-export default function SearchBox({ ix, onSelect }: Props) {
+export default function SearchBox({ ix, onSelect, ref }: Props) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -31,6 +31,7 @@ export default function SearchBox({ ix, onSelect }: Props) {
       choose(results[active].character.id);
     } else if (e.key === 'Escape') {
       setOpen(false);
+      e.currentTarget.blur();
     }
   };
 
@@ -39,57 +40,60 @@ export default function SearchBox({ ix, onSelect }: Props) {
       <label htmlFor="search" className="sr-only">
         Buscar personagem
       </label>
-      <input
-        id="search"
-        type="search"
-        role="combobox"
-        aria-expanded={showList}
-        aria-controls={listId}
-        aria-autocomplete="list"
-        aria-activedescendant={showList && results[active] ? `${listId}-${active}` : undefined}
-        autoComplete="off"
-        placeholder="Buscar personagem ou ator do crédito…"
-        value={query}
-        onChange={(e) => {
-          setQuery(e.target.value);
-          setActive(0);
-          setOpen(true);
-        }}
-        onFocus={() => setOpen(true)}
-        onBlur={() => setOpen(false)}
-        onKeyDown={onKeyDown}
-        className="h-11 w-full rounded-lg border-2 border-ink bg-paper px-3 text-base text-ink placeholder:text-muted"
-      />
+      <div className="glass flex h-11 items-center gap-2 rounded-xl px-3 focus-within:border-quiet">
+        <svg viewBox="0 0 24 24" className="size-4 shrink-0 text-quiet" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" strokeLinecap="round" />
+        </svg>
+        <input
+          ref={ref}
+          id="search"
+          type="text"
+          role="combobox"
+          aria-expanded={showList}
+          aria-controls={listId}
+          aria-autocomplete="list"
+          aria-activedescendant={showList && results[active] ? `${listId}-${active}` : undefined}
+          autoComplete="off"
+          spellCheck={false}
+          placeholder="Buscar personagem ou nome do crédito"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setActive(0);
+            setOpen(true);
+          }}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setOpen(false)}
+          onKeyDown={onKeyDown}
+          className="h-full min-w-0 flex-1 bg-transparent text-base text-text outline-none placeholder:text-quiet md:text-sm"
+        />
+        <kbd className="hidden rounded-md border border-line px-1.5 font-mono text-[11px] text-quiet sm:block">/</kbd>
+      </div>
       {showList && (
-        <ul
-          id={listId}
-          role="listbox"
-          className="absolute top-full right-0 left-0 z-20 mt-1 overflow-hidden rounded-lg border-2 border-ink bg-paper text-ink shadow-[4px_4px_0_#141414]"
-        >
+        <ul id={listId} role="listbox" className="glass absolute top-full right-0 left-0 z-20 mt-2 overflow-hidden rounded-xl p-1 shadow-2xl shadow-black/50">
           {results.length === 0 ? (
-            <li className="px-3 py-2 text-muted">Nenhum personagem encontrado.</li>
+            <li className="px-3 py-2.5 text-sm text-quiet">Nenhum personagem encontrado.</li>
           ) : (
-            results.map(({ character, via }, i) => (
+            results.map(({ character, via }, idx) => (
               <li
                 key={character.id}
-                id={`${listId}-${i}`}
+                id={`${listId}-${idx}`}
                 role="option"
-                aria-selected={i === active}
+                aria-selected={idx === active}
                 // mousedown antes do blur do input, para o clique não se perder
                 onMouseDown={(e) => {
                   e.preventDefault();
                   choose(character.id);
                 }}
-                onMouseEnter={() => setActive(i)}
-                className={`flex cursor-pointer items-baseline justify-between gap-3 px-3 py-2 ${i === active ? 'bg-gold' : ''}`}
+                onMouseEnter={() => setActive(idx)}
+                className={`flex cursor-pointer items-baseline justify-between gap-3 rounded-lg px-3 py-2 text-sm ${idx === active ? 'bg-raised' : ''}`}
               >
-                <span>
-                  <span className="font-cond text-lg font-bold">{character.name}</span>
-                  {via && <span className="ml-2 text-sm text-muted">“{via}”</span>}
+                <span className="min-w-0 truncate">
+                  <span className="text-text">{character.name}</span>
+                  {via && <span className="ml-2 text-quiet">{via}</span>}
                 </span>
-                <span className="shrink-0 text-sm text-muted">
-                  {character.works.length} {character.works.length === 1 ? 'filme' : 'filmes'}
-                </span>
+                <span className="shrink-0 font-mono text-xs text-quiet">{character.works.length} filmes</span>
               </li>
             ))
           )}
@@ -98,3 +102,4 @@ export default function SearchBox({ ix, onSelect }: Props) {
     </div>
   );
 }
+

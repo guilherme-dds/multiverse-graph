@@ -1,22 +1,28 @@
 'use client';
 
+// Controle segmentado: mínimo de filmes em comum para uma ligação aparecer.
 type Props = { value: number; max: number; onChange: (value: number) => void };
 
 export default function WeightFilter({ value, max, onChange }: Props) {
+  const options = Array.from({ length: max }, (_, i) => i + 1);
   return (
-    <label htmlFor="min-weight" className="flex shrink-0 items-center gap-3 font-semibold whitespace-nowrap">
-      <span>
-        Juntos em <span className="inline-block w-4 text-center font-display text-2xl">{value}</span>+ {value === 1 ? 'filme' : 'filmes'}
-      </span>
-      <input
-        id="min-weight"
-        type="range"
-        min={1}
-        max={max}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="h-11 w-28 accent-gold"
-      />
-    </label>
+    <div role="radiogroup" aria-label="Mínimo de filmes juntos" className="glass flex h-11 items-center gap-1 rounded-xl px-1 sm:pl-3">
+      <span className="mr-1 hidden text-xs whitespace-nowrap text-quiet sm:inline">Juntos em</span>
+      {options.map((n) => (
+        <button
+          key={n}
+          type="button"
+          role="radio"
+          aria-checked={n === value}
+          aria-label={`${n} ou mais filmes`}
+          onClick={() => onChange(n)}
+          className={`h-8 min-w-8 rounded-lg px-1.5 font-mono text-xs transition-colors ${
+            n === value ? 'bg-text text-canvas' : 'text-dim hover:bg-raised hover:text-text'
+          }`}
+        >
+          {n}+
+        </button>
+      ))}
+    </div>
   );
 }

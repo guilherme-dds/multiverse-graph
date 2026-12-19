@@ -31,7 +31,7 @@
 ---
 
 <p align="center">
-  <img src="docs/screenshot.jpg" alt="O Homem de Ferro selecionado: no grafo, ele em amarelo e quem contracenou com ele em vermelho; no painel, Pepper Potts em primeiro, com 7 filmes juntos" width="100%" />
+  <img src="docs/screenshot.png" alt="Tema escuro. O Homem de Ferro selecionado: no grafo, ele e suas ligações em vermelho; no painel, Pepper Potts em primeiro, com os 7 filmes juntos abertos" width="100%" />
 </p>
 
 ## Sobre
@@ -47,13 +47,14 @@ Os dados vêm dos **créditos de elenco do [TMDB](https://www.themoviedb.org)**.
 | | |
 | --- | --- |
 | **Grafo em WebGL** | Os 303 personagens e 6 mil ligações desenhados com Sigma.js, com zoom, arrasto e botões de aproximar, afastar e ver tudo. |
-| **Foco num personagem** | Ao clicar, o personagem fica em amarelo, quem contracenou com ele em vermelho e o resto some ao fundo; a câmera centraliza nele. |
+| **Foco num personagem** | Ao clicar, o personagem e suas ligações acendem em vermelho, quem contracenou com ele ganha nome e o resto se apaga no fundo; a câmera centraliza nele. |
 | **Prévia no hover** | Passar o mouse destaca a vizinhança antes de clicar. |
-| **Painel do personagem** | Foto, intérpretes, número de filmes e de parceiros de cena, e a lista de **com quem mais contracenou**, com barra proporcional e os filmes de cada parceria. Clicar num parceiro navega até ele. |
+| **Painel do personagem** | Foto, intérpretes, número de filmes e de parceiros de cena, e a lista de **com quem mais contracenou**, com barra proporcional. Cada linha abre os filmes da parceria, e clicar no nome navega até o parceiro. |
 | **Variantes do multiverso** | O Homem-Aranha de Tom Holland leva às versões de Tobey Maguire e Andrew Garfield, e vice-versa. |
 | **Busca** | Por nome em português ou pelo nome dos créditos: "Tony", "Bruce Banner" e "Iron Man" levam ao personagem certo. Ignora acentos e funciona só com o teclado (setas, Enter e Esc). |
 | **Filtro de parcerias** | "Juntos em N+ filmes" esconde as ligações fracas e quem fica sem nenhuma. Em 4+, sobra o núcleo dos Vingadores e dos Guardiões. |
-| **Celular** | Abaixo de 768 px, o painel desce para baixo do grafo e a busca e o filtro ganham uma linha própria. |
+| **Atalhos** | `/` abre a busca e `Esc` limpa a seleção. |
+| **Celular** | Abaixo de 768 px, o painel vira uma folha na metade de baixo da tela; o zoom fica por pinça. |
 | **Ponto de partida** | Sem seleção, o painel sugere os personagens mais conectados: Capitão América (143 parceiros), Thor (141) e Nick Fury (139). |
 
 ## Como funciona
@@ -209,6 +210,8 @@ O [`data/graph.json`](data/graph.json) é versionado: é o que o site carrega, e
 **Seleção sem recriar o grafo.** O grafo do Graphology e o renderizador do Sigma são criados uma vez. Seleção, hover e filtros mudam só os _reducers_, funções que decidem a cor, o tamanho e a visibilidade de cada nó e aresta no próximo quadro. Por isso trocar de personagem é instantâneo mesmo com 6 mil arestas.
 
 **Consultas fora dos componentes.** Tudo o que o painel mostra sai de funções puras em [`lib/queries.ts`](lib/queries.ts) (`coStars`, `variantsOf`, `mostConnected`), testadas sem React. Os componentes só desenham.
+
+**Interface escura e minimalista.** O grafo ocupa a tela inteira e os controles flutuam por cima, como no _graph view_ do [Obsidian](https://obsidian.md/help/plugins/graph). A paleta segue o [Linear](https://linear.app/now/how-we-redesigned-the-linear-ui) e o [Geist](https://vercel.com/geist), da Vercel: fundo quase preto (`#08090a`), três tons de texto (`#ededed`, `#a0a0a0` e um mais apagado), bordas finas e a fonte Geist. Há uma cor de destaque só, o vermelho, reservada para o personagem em foco e suas ligações. As arestas são de um cinza escuro opaco: com transparência, as 6 mil linhas se somavam até virar uma mancha branca.
 
 **Configuração em YAML.** Produtoras, filtros e parâmetros do grafo ficam em [`config.yml`](pipeline/config.yml), fora do código.
 

@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Grafo do Multiverso">
-  <rect width="96" height="96" rx="22" fill="#e3262f"/>
-  <g stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9">
-    <line x1="48" y1="46" x2="24" y2="26"/>
-    <line x1="48" y1="46" x2="74" y2="28"/>
-    <line x1="48" y1="46" x2="28" y2="72"/>
-    <line x1="48" y1="46" x2="70" y2="70"/>
-    <line x1="24" y1="26" x2="74" y2="28"/>
-    <line x1="28" y1="72" x2="70" y2="70"/>
+  <rect width="96" height="96" rx="24" fill="#08090a"/>
+  <rect x="1" y="1" width="94" height="94" rx="23" fill="none" stroke="#222327" stroke-width="2"/>
+  <g stroke="#ededed" stroke-width="3" stroke-linecap="round" opacity=".35">
+    <line x1="48" y1="48" x2="26" y2="28"/>
+    <line x1="48" y1="48" x2="72" y2="30"/>
+    <line x1="48" y1="48" x2="30" y2="70"/>
+    <line x1="48" y1="48" x2="70" y2="68"/>
+    <line x1="26" y1="28" x2="72" y2="30"/>
   </g>
-  <g stroke="#141414" stroke-width="3.5">
-    <circle cx="24" cy="26" r="7" fill="#fff"/>
-    <circle cx="74" cy="28" r="6" fill="#fff"/>
-    <circle cx="28" cy="72" r="6" fill="#fff"/>
-    <circle cx="70" cy="70" r="7" fill="#fff"/>
-    <circle cx="48" cy="46" r="11" fill="#ffd23f"/>
+  <g fill="#ededed">
+    <circle cx="26" cy="28" r="6"/>
+    <circle cx="72" cy="30" r="5"/>
+    <circle cx="30" cy="70" r="5"/>
+    <circle cx="70" cy="68" r="6"/>
   </g>
+  <circle cx="48" cy="48" r="10" fill="#f2333f"/>
 </svg>

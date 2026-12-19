@@ -1,18 +1,23 @@
 @import 'tailwindcss';
 
+/*
+ * Tema escuro e minimalista. Referências: o fundo quase preto e as bordas
+ * suaves do Linear, a escala de texto do Geist (Vercel) e o grafo de ponta a
+ * ponta com controles flutuantes do graph view do Obsidian.
+ * Uma única cor de destaque: o vermelho, reservado para o que está em foco.
+ */
 @theme {
-  --color-hero: #e3262f;
-  --color-hero-dark: #b81d25;
-  --color-gold: #ffd23f;
-  --color-ink: #141414;
-  --color-paper: #ffffff;
-  --color-mist: #f3f1ee;
-  --color-line: #e4dfd9;
-  --color-muted: #5b5754;
+  --color-canvas: #08090a;
+  --color-surface: #0f1012;
+  --color-raised: #16171a;
+  --color-line: #222327;
+  --color-text: #ededed;
+  --color-dim: #a0a0a0;
+  --color-quiet: #6f7076;
+  --color-accent: #f2333f;
 
-  --font-display: var(--font-bangers), Impact, sans-serif;
-  --font-sans: var(--font-barlow), system-ui, sans-serif;
-  --font-cond: var(--font-barlow-condensed), var(--font-barlow), sans-serif;
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 html,
@@ -21,21 +26,41 @@ body {
 }
 
 body {
-  background: var(--color-paper);
-  color: var(--color-ink);
+  background: var(--color-canvas);
+  color: var(--color-text);
   font-family: var(--font-sans);
+  color-scheme: dark;
 }
 
-/* Retícula de quadrinho atrás do grafo */
-.halftone {
-  background-color: var(--color-paper);
-  background-image: radial-gradient(var(--color-line) 1.4px, transparent 1.5px);
-  background-size: 14px 14px;
+/* Fundo do grafo: um brilho discreto no centro, sem padrão competindo com os nós */
+.stage {
+  background:
+    radial-gradient(ellipse at 45% 45%, #121318 0%, transparent 65%),
+    var(--color-canvas);
 }
 
-:focus-visible {
-  outline: 3px solid var(--color-gold);
-  outline-offset: 2px;
+/* Superfícies flutuantes */
+.glass {
+  background: color-mix(in oklab, var(--color-surface) 82%, transparent);
+  border: 1px solid var(--color-line);
+  backdrop-filter: blur(14px);
+}
+
+/* em camada, para que utilitários como outline-none possam sobrescrever */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-accent) 40%, transparent);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {
