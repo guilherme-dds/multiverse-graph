@@ -11,11 +11,13 @@
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-e3262f?logo=nextdotjs&logoColor=white)](https://nextjs.org)
 [![React 19](https://img.shields.io/badge/React-19-e3262f?logo=react&logoColor=white)](https://react.dev)
 [![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-e3262f?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![Sigma.js 3](https://img.shields.io/badge/Sigma.js-3_WebGL-e3262f)](https://www.sigmajs.org)
 [![TMDB API](https://img.shields.io/badge/TMDB-API_v3-e3262f?logo=themoviedatabase&logoColor=white)](https://developer.themoviedb.org)
 [![Graphology](https://img.shields.io/badge/Graphology-ForceAtlas2-e3262f)](https://graphology.github.io)
 [![Vitest](https://img.shields.io/badge/Vitest-47_testes-e3262f?logo=vitest&logoColor=white)](tests/pipeline.test.ts)
 
 [Sobre](#sobre) ·
+[Funcionalidades](#funcionalidades) ·
 [Como funciona](#como-funciona) ·
 [Começando](#começando) ·
 [Normalização](#normalização-dos-personagens) ·
@@ -35,6 +37,14 @@ Quantas vezes o Homem de Ferro dividiu a tela com a Pepper? Quem é o personagem
 Os dados vêm dos **créditos de elenco do [TMDB](https://www.themoviedb.org)**. Um pipeline em TypeScript coleta os filmes e transforma o texto livre do campo de personagem (`"Tony Stark / Iron Man (voice)"`) em identidades estáveis, monta o grafo com pesos e pré-calcula o layout. O site só carrega o resultado.
 
 > 🚧 Em desenvolvimento. Este README acompanha cada etapa.
+
+## Funcionalidades
+
+| | |
+| --- | --- |
+| **Grafo em WebGL** | Os 303 personagens e 6 mil ligações desenhados com Sigma.js, com zoom, arrasto e botões de aproximar, afastar e ver tudo. |
+| **Foco num personagem** | Ao clicar, o personagem fica em amarelo, quem contracenou com ele em vermelho e o resto some ao fundo; a câmera centraliza nele. |
+| **Prévia no hover** | Passar o mouse destaca a vizinhança antes de clicar. |
 
 ## Como funciona
 
@@ -183,6 +193,8 @@ O [`data/graph.json`](data/graph.json) é versionado: é o que o site carrega, e
 
 **Um arquivo de dados só.** O site não tem cópia do `graph.json` em `public/`: a rota [`app/graph.json/route.ts`](app/graph.json/route.ts) lê o `data/graph.json` no build e vira um arquivo estático. O pipeline e o site nunca ficam dessincronizados.
 
+**Seleção sem recriar o grafo.** O grafo do Graphology e o renderizador do Sigma são criados uma vez. Seleção, hover e filtros mudam só os _reducers_, funções que decidem a cor, o tamanho e a visibilidade de cada nó e aresta no próximo quadro. Por isso trocar de personagem é instantâneo mesmo com 6 mil arestas.
+
 **Configuração em YAML.** Produtoras, filtros e parâmetros do grafo ficam em [`config.yml`](pipeline/config.yml), fora do código.
 
 **A busca do TMDB precisa de curadoria.** Filtrar pela produtora Marvel Studios (id `420`) traz também os _One-Shots_, curtas do Groot, animações de 2007 e filmes da Fox e da Sony. O pipeline descarta tudo abaixo de 60 minutos, e o que sobra fora do MCU fica numa lista de `exclude` comentada no `config.yml`. O resultado são os 39 filmes do MCU, de _Homem de Ferro_ (2008) a _Vingadores: Doutor Destino_ (2026).
@@ -202,6 +214,9 @@ O [`data/graph.json`](data/graph.json) é versionado: é o que o site carrega, e
 multiverse-graph/
 ├── app/                      # site em Next.js (App Router)
 │   └── graph.json/route.ts   # serve data/graph.json como arquivo estático
+├── components/
+│   ├── Explorer.tsx          # carrega o grafo e guarda a seleção
+│   └── graph/GraphCanvas.tsx # Sigma.js: desenho, foco, hover e zoom
 ├── public/logo.svg
 ├── pipeline/                 # ETL: TMDB → data/graph.json
 │   ├── 01-discover.ts        # filmes da produtora
