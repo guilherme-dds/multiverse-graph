@@ -47,6 +47,8 @@ Os dados vêm dos **créditos de elenco do [TMDB](https://www.themoviedb.org)**.
 | **Prévia no hover** | Passar o mouse destaca a vizinhança antes de clicar. |
 | **Painel do personagem** | Foto, intérpretes, número de filmes e de parceiros de cena, e a lista de **com quem mais contracenou**, com barra proporcional e os filmes de cada parceria. Clicar num parceiro navega até ele. |
 | **Variantes do multiverso** | O Homem-Aranha de Tom Holland leva às versões de Tobey Maguire e Andrew Garfield, e vice-versa. |
+| **Busca** | Por nome em português ou pelo nome dos créditos: "Tony", "Bruce Banner" e "Iron Man" levam ao personagem certo. Ignora acentos e funciona só com o teclado (setas, Enter e Esc). |
+| **Filtro de parcerias** | "Juntos em N+ filmes" esconde as ligações fracas e quem fica sem nenhuma. Em 4+, sobra o núcleo dos Vingadores e dos Guardiões. |
 | **Ponto de partida** | Sem seleção, o painel sugere os personagens mais conectados: Capitão América (143 parceiros), Thor (141) e Nick Fury (139). |
 
 ## Como funciona
@@ -224,6 +226,8 @@ multiverse-graph/
 │   └── graph.json/route.ts   # serve data/graph.json como arquivo estático
 ├── components/
 │   ├── Explorer.tsx          # carrega o grafo e guarda a seleção
+│   ├── SearchBox.tsx         # busca acessível (combobox)
+│   ├── WeightFilter.tsx      # mínimo de filmes em comum
 │   ├── graph/GraphCanvas.tsx # Sigma.js: desenho, foco, hover e zoom
 │   └── panel/CharacterPanel.tsx  # parceiros de cena, filmes e variantes
 ├── public/logo.svg
