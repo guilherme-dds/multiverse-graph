@@ -10,6 +10,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-e3262f?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![TMDB API](https://img.shields.io/badge/TMDB-API_v3-e3262f?logo=themoviedatabase&logoColor=white)](https://developer.themoviedb.org)
 [![Graphology](https://img.shields.io/badge/Graphology-ForceAtlas2-e3262f)](https://graphology.github.io)
+[![Vitest](https://img.shields.io/badge/Vitest-47_testes-e3262f?logo=vitest&logoColor=white)](tests/pipeline.test.ts)
 
 [Sobre](#sobre) ·
 [Como funciona](#como-funciona) ·
@@ -72,6 +73,7 @@ A primeira execução faz cerca de 70 chamadas ao TMDB e leva uns 5 segundos; as
 | --- | --- |
 | `npm run pipeline` | Roda as cinco etapas em sequência |
 | `npm run pipeline:<etapa>` | Roda uma etapa só: `discover`, `credits`, `normalize`, `build` ou `layout` |
+| `npm test` | Testes com Vitest |
 | `npm run typecheck` | Checagem de tipos com `tsc` |
 
 Depois de editar o `aliases.yml`, basta refazer a parte local, sem rede:
@@ -79,6 +81,19 @@ Depois de editar o `aliases.yml`, basta refazer a parte local, sem rede:
 ```bash
 npm run pipeline:normalize && npm run pipeline:build && npm run pipeline:layout
 ```
+
+<details>
+<summary><b>Testes</b></summary>
+
+<br>
+
+```bash
+npm test
+```
+
+Os 47 testes em [`tests/pipeline.test.ts`](tests/pipeline.test.ts) não usam rede: rodam sobre créditos de exemplo no formato do TMDB. Eles cobrem cada regra da normalização da tabela abaixo, os pesos das arestas, o filtro de nós, as arestas de variante e o determinismo do layout.
+
+</details>
 
 ## Normalização dos personagens
 

@@ -14,6 +14,7 @@
     "pipeline:normalize": "node pipeline/03-normalize.ts",
     "pipeline:build": "node pipeline/04-build-graph.ts",
     "pipeline:layout": "node pipeline/05-layout.ts",
+    "test": "vitest run",
     "typecheck": "tsc"
   },
   "dependencies": {
